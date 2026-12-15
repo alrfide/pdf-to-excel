@@ -1,3 +1,27 @@
+<!-- cover-section:start -->
+<p align="center"><img src="docs/cover.png" alt="تحويل الجداول إلى إكسل — PDF to Excel" width="100%"></p>
+
+## تحويل الجداول إلى إكسل — PDF to Excel
+
+استخراج جداول الفواتير والكشوفات وقوائم الأسعار من PDF إلى Excel منظم.
+
+### المشكلة
+جداول محبوسة في مستندات وإعادة كتابتها يدوياً مرهقة وعرضة للخطأ.
+
+### الحل
+استخراج بوضع التخطيط مع تحويل الأرقام إلى قيم رقمية حقيقية قابلة للحساب، وحفظ بقية النص في ورقة ثانية.
+
+### أمثلة ومميزات
+- فاتورة PDF → جدول Excel بمبالغ قابلة للجمع فوراً
+- لا يضيع أي نص.
+
+**التقنيات:** Python، استخراج جداول PDF، Excel/CSV.
+
+> Extracts tables from PDF invoices, statements and price lists into organized Excel with real numeric values ready for calculation; remaining text kept on a second sheet.
+
+---
+<!-- cover-section:end -->
+
 # تحويل PDF إلى Excel — PDF to Excel
 
 أداة Python تستخرج الجداول من ملفات PDF (فواتير، كشوفات، قوائم أسعار) وتحوّلها
