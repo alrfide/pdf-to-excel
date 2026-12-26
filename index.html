@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحويل جداول PDF إلى Excel — نموذج حي يعمل</title>
+<meta name="description" content="الصق جدولاً منسوخاً من فاتورة أو كشف PDF وشاهده يتحول إلى جدول Excel منظم بأرقام قابلة للحساب، ثم نزّله CSV أو Excel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230f766e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif'%3EX%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f6f4;color:#17302b;line-height:1.7}
+header{background:#0f766e;color:#fff;padding:28px 18px 22px}
+.wrap{max-width:1020px;margin:auto;padding:0 16px}
+h1{margin:0 0 6px;font-size:clamp(24px,4.5vw,38px);line-height:1.3}
+.sub{margin:0;opacity:.92;max-width:760px}
+.badge{display:inline-block;background:#fbbf24;color:#3a2a00;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;margin-bottom:10px}
+main{padding:22px 0 34px}
+.card{background:#fff;border:1px solid #d9e6e0;border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 2px 10px rgba(15,60,50,.05)}
+.card h2{margin:0 0 4px;font-size:20px}
+.hint{color:#52706a;font-size:14px;margin:0 0 12px}
+textarea{width:100%;min-height:170px;border:1.5px solid #b9d2ca;border-radius:12px;padding:12px;font:14px/1.8 ui-monospace,Consolas,monospace;direction:rtl;background:#fbfdfc;color:#17302b}
+textarea:focus{outline:3px solid #99e5d8;border-color:#0f766e}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button{border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:#0f766e;color:#fff}
+.primary:hover{background:#0b5f58}
+.ghost{background:#e6f2ee;color:#0b5f58}
+.amber{background:#f59e0b;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px}
+.stat{background:#eef7f3;border:1px solid #cfe6dc;border-radius:12px;padding:8px 14px;font-size:14px}
+.stat b{font-size:18px;color:#0b5f58}
+.tablebox{overflow-x:auto;border:1px solid #d9e6e0;border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;background:#fff}
+th{background:#0f766e;color:#fff;padding:10px;text-align:right;font-size:15px}
+td{border-top:1px solid #e4efeb;padding:6px}
+td input{width:100%;border:0;background:transparent;font:inherit;padding:4px 6px;border-radius:6px;color:#17302b}
+td input:focus{outline:2px solid #99e5d8;background:#f4fbf8}
+td.num input{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+tfoot td{background:#fef6e0;font-weight:800;border-top:2px solid #f59e0b;padding:10px}
+tfoot td.num{text-align:left;direction:ltr}
+.empty{padding:26px;text-align:center;color:#6b8a83}
+.note{background:#fff8e6;border:1px solid #f3ddab;border-radius:12px;padding:12px 16px;font-size:14px}
+footer{background:#123c35;color:#d7ece6;padding:22px 0;font-size:15px}
+footer a{color:#fbbf24;font-weight:700}
+@media(max-width:560px){.card{padding:14px}button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="badge">نموذج حي يعمل — جرّبه بنفسك</span>
+<h1>جدول محبوس في PDF؟ حوّله إلى Excel في ثوانٍ</h1>
+<p class="sub">الصق نص جدول منسوخ من فاتورة أو كشف حساب أو قائمة أسعار، وسيُكشف صف العناوين، وتتحول الأرقام العربية إلى قيم رقمية قابلة للجمع، ثم تنزّل النتيجة ملف Excel أو CSV. كل شيء يعمل في متصفحك، لا يُرفع أي ملف.</p>
+</div></header>
+<main class="wrap">
+<section class="card">
+<h2>١) الصق نص الجدول</h2>
+<p class="hint">الأعمدة مفصولة بمسافتين أو أكثر، أو Tab، أو «|». جرّب العيّنة الجاهزة أولاً إن أردت.</p>
+<textarea id="input" aria-label="نص الجدول المنسوخ من PDF" placeholder="الصنف&#9;الكمية&#9;السعر&#9;الإجمالي&#10;أرز بسمتي ٥ كجم&#9;٢&#9;٤٥٠٠&#9;٩٠٠٠"></textarea>
+<div class="row">
+<button class="primary" id="convert">حوّل إلى جدول</button>
+<button class="ghost" id="sample">حمّل فاتورة تجريبية</button>
+<button class="ghost" id="clear">مسح</button>
+</div>
+</section>
+<section class="card">
+<h2>٢) الجدول المنظم — قابل للتحرير</h2>
+<p class="hint">عدّل أي خلية مباشرة، وسيُعاد حساب مجاميع الأعمدة الرقمية فوراً.</p>
+<div class="stats" id="stats" hidden>
+<span class="stat">صفوف البيانات <b id="stRows">0</b></span>
+<span class="stat">الأعمدة <b id="stCols">0</b></span>
+<span class="stat">خلايا رقمية <b id="stNums">0</b></span>
+<span class="stat">أعمدة قابلة للجمع <b id="stSums">0</b></span>
+</div>
+<div class="tablebox" id="tablebox"><div class="empty">لا جدول بعد — الصق النص واضغط «حوّل إلى جدول».</div></div>
+<div class="row">
+<button class="amber" id="dlXls" disabled>تنزيل Excel ‏(.xls)</button>
+<button class="primary" id="dlCsv" disabled>تنزيل CSV</button>
+<button class="ghost" id="copyTsv" disabled>نسخ للصق في Excel</button>
+</div>
+</section>
+<div class="note"><strong>ملاحظة صدق:</strong> هذا النموذج يعمل على النص المنسوخ من PDF داخل المتصفح. الأداة الكاملة في المستودع تقرأ ملف PDF نفسه بلغة Python بوضع التخطيط، وتحفظ بقية النص في ورقة ثانية حتى لا يضيع شيء. البيانات التجريبية موسومة ولا تمثل عميلاً حقيقياً.</div>
+</main>
+<footer><div class="wrap">
+تريد أداة تستخرج جداول فواتيرك وكشوفاتك إلى Excel منظم؟
+<a href="https://wa.me/967771796368" target="_blank" rel="noopener">راسلني واتساب</a>
+· <a href="https://contra.com/abdulaleem_alrfide_gvhbctkn" target="_blank" rel="noopener">ملفي وأعمالي على Contra</a>
+</div></footer>
+<script>
+"use strict";
+var SAMPLE=[
+"فاتورة مبيعات — متجر تجريبي (بيانات توضيحية)",
+"الصنف\tالكمية\tسعر الوحدة\tالإجمالي",
+"أرز بسمتي 5 كجم\t٢\t٤٥٠٠\t٩٠٠٠",
+"سكر أبيض 10 كجم\t1\t6,200\t6,200",
+"زيت طبخ 1.5 لتر\t4\t2,850\t11,400",
+"دقيق قمح 25 كجم\t2\t9,750\t19,500",
+"شاي أحمر 500 جم\t6\t1,400\t8,400",
+"قهوة عربية 250 جم\t3\t3,100\t9,300"
+].join("\n");
+var grid=[],header=[];
+function normDigits(s){
+  return s.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})
+          .replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);})
+          .replace(/٫/g,".").replace(/٬/g,",");
+}
+function parseNum(s){
+  var t=normDigits(String(s)).replace(/[,\s]/g,"").replace(/ر\.س|ريال|SAR|YER|\$/gi,"");
+  if(/^-?\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+  return null;
+}
+function splitLine(line){
+  if(line.indexOf("\t")>-1) return line.split("\t");
+  if(line.indexOf("|")>-1) return line.split("|");
+  if(line.indexOf(";")>-1) return line.split(";");
+  return line.split(/\s{2,}/);
+}
+function convert(){
+  var raw=document.getElementById("input").value.split(/\r?\n/)
+    .map(function(l){return l.trim();}).filter(function(l){return l.length;});
+  var rows=raw.map(splitLine).map(function(cells){
+    return cells.map(function(c){return c.trim();});
+  });
+  // drop title lines with a single cell before the table starts
+  while(rows.length>1 && rows[0].length===1 && rows[1].length>1) rows.shift();
+  var cols=0; rows.forEach(function(r){cols=Math.max(cols,r.length);});
+  rows=rows.map(function(r){while(r.length<cols)r.push("");return r;});
+  if(rows.length && rows[0].every(function(c){return parseNum(c)===null;})){
+    header=rows.shift();
+  }else{
+    header=[]; for(var i=0;i<cols;i++) header.push("عمود "+(i+1));
+  }
+  grid=rows;
+  render();
+}
+function fmt(n){return n.toLocaleString("en-US",{maximumFractionDigits:2});}
+function render(){
+  var box=document.getElementById("tablebox");
+  var has=grid.length>0;
+  document.getElementById("dlXls").disabled=!has;
+  document.getElementById("dlCsv").disabled=!has;
+  document.getElementById("copyTsv").disabled=!has;
+  document.getElementById("stats").hidden=!has;
+  if(!has){box.innerHTML='<div class="empty">لا جدول بعد — الصق النص واضغط «حوّل إلى جدول».</div>';return;}
+  var nums=0,sums=header.map(function(){return 0;}),counts=header.map(function(){return 0;});
+  grid.forEach(function(r){r.forEach(function(c,i){
+    var n=parseNum(c); if(n!==null){nums++;sums[i]+=n;counts[i]++;}
+  });});
+  var html="<table><thead><tr>"+header.map(function(h){
+    return "<th>"+escapeHtml(h)+"</th>";}).join("")+"</tr></thead><tbody>";
+  grid.forEach(function(r,ri){
+    html+="<tr>"+r.map(function(c,ci){
+      var n=parseNum(c);
+      var val=n!==null?fmt(n):c;
+      return '<td class="'+(n!==null?"num":"")+'"><input data-r="'+ri+'" data-c="'+ci+'" value="'+escapeHtml(val)+'" aria-label="خلية"></td>';
+    }).join("")+"</tr>";
+  });
+  html+="</tbody><tfoot><tr>"+header.map(function(h,i){
+    if(i===0) return "<td>المجموع</td>";
+    return counts[i]?'<td class="num">'+fmt(sums[i])+"</td>":"<td></td>";
+  }).join("")+"</tr></tfoot></table>";
+  box.innerHTML=html;
+  document.getElementById("stRows").textContent=grid.length;
+  document.getElementById("stCols").textContent=header.length;
+  document.getElementById("stNums").textContent=nums;
+  document.getElementById("stSums").textContent=counts.filter(function(c){return c>0;}).length;
+  box.querySelectorAll("input").forEach(function(inp){
+    inp.addEventListener("change",function(){
+      grid[+inp.dataset.r][+inp.dataset.c]=inp.value; render();
+    });
+  });
+}
+function escapeHtml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function matrix(){
+  return [header].concat(grid.map(function(r){
+    return r.map(function(c){var n=parseNum(c);return n!==null?String(n):c;});
+  }));
+}
+function download(name,content,type){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:type}));
+  a.download=name; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+}
+document.getElementById("convert").addEventListener("click",convert);
+document.getElementById("sample").addEventListener("click",function(){
+  document.getElementById("input").value=SAMPLE; convert();
+});
+document.getElementById("clear").addEventListener("click",function(){
+  document.getElementById("input").value=""; grid=[]; header=[]; render();
+});
+document.getElementById("dlCsv").addEventListener("click",function(){
+  var csv=matrix().map(function(r){
+    return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");
+  }).join("\r\n");
+  download("pdf-table.csv","﻿"+csv,"text/csv;charset=utf-8");
+});
+document.getElementById("dlXls").addEventListener("click",function(){
+  var rows=matrix().map(function(r,i){
+    return "<tr>"+r.map(function(c){
+      var tag=i===0?"th":"td";
+      return "<"+tag+">"+escapeHtml(c)+"</"+tag+">";
+    }).join("")+"</tr>";
+  }).join("");
+  var doc='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head>'+
+    '<body><table dir="rtl" border="1">'+rows+"</table></body></html>";
+  download("pdf-table.xls","﻿"+doc,"application/vnd.ms-excel;charset=utf-8");
+});
+document.getElementById("copyTsv").addEventListener("click",function(){
+  var tsv=matrix().map(function(r){return r.join("\t");}).join("\n");
+  if(navigator.clipboard) navigator.clipboard.writeText(tsv);
+  this.textContent="نُسخ ✓ الصقه في Excel";
+  var b=this; setTimeout(function(){b.textContent="نسخ للصق في Excel";},2500);
+});
+</script>
+</body>
+</html>
