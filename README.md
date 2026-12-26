@@ -3,6 +3,8 @@
 
 ## تحويل الجداول إلى إكسل — PDF to Excel
 
+**▶ Live demo:** https://alrfide.github.io/pdf-to-excel/  ·  **Hire me:** https://contra.com/abdulaleem_alrfide_gvhbctkn
+
 استخراج جداول الفواتير والكشوفات وقوائم الأسعار من PDF إلى Excel منظم.
 
 ### المشكلة
